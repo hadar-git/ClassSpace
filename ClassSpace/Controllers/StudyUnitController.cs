@@ -1,5 +1,5 @@
-﻿using DAL.Data;
-using DAL.Repositories;
+﻿using BLL.Services;
+using DTO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClassSpace.Controllers
@@ -8,58 +8,57 @@ namespace ClassSpace.Controllers
     [ApiController]
     public class StudyUnitController : ControllerBase
     {
-        private IStudyUnitRepository studyUnitRepository;
+        private readonly IStudyUnitService _studyUnitService;
 
-        public StudyUnitController(IStudyUnitRepository studyUnitRepository)
+        public StudyUnitController(IStudyUnitService studyUnitService)
         {
-            this.studyUnitRepository = studyUnitRepository;
+            _studyUnitService = studyUnitService;
         }
 
-        // GET api/StudyUnit
         [HttpGet]
-        public async Task<List<StudyUnit>> GetStudyUnits()
+        public async Task<ActionResult<List<StudyUnitDto>>> Get()
         {
-            return await studyUnitRepository.GetStudyUnitsAsync();
+            return Ok(await _studyUnitService.GetStudyUnitsAsync());
         }
 
-        // GET api/StudyUnit/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<StudyUnit>> GetStudyUnit(int id)
+        public async Task<ActionResult<StudyUnitDto>> Get(int id)
         {
-            StudyUnit studyUnit = await studyUnitRepository.GetStudyUnitAsync(id);
-            if (studyUnit == null)
+            var unit = await _studyUnitService.GetStudyUnitAsync(id);
+            if (unit == null)
                 return NotFound();
-            return studyUnit;
+            return Ok(unit);
         }
 
-        // GET api/StudyUnit/subject/5 - היחידות של מקצוע, לפי סדר הפרקים
         [HttpGet("subject/{subjectId}")]
-        public async Task<List<StudyUnit>> GetStudyUnitsBySubject(int subjectId)
+        public async Task<ActionResult<List<StudyUnitDto>>> GetBySubject(int subjectId)
         {
-            return await studyUnitRepository.GetStudyUnitsBySubjectAsync(subjectId);
+            return Ok(await _studyUnitService.GetStudyUnitsBySubjectAsync(subjectId));
         }
 
-        // POST api/StudyUnit
         [HttpPost]
-        public async Task<StudyUnit> AddStudyUnit(StudyUnit studyUnit)
+        public async Task<ActionResult<StudyUnitDto>> Post([FromBody] StudyUnitPostDto studyUnitDto)
         {
-            return await studyUnitRepository.AddStudyUnitAsync(studyUnit);
+            var created = await _studyUnitService.AddStudyUnitAsync(studyUnitDto);
+            return CreatedAtAction(nameof(Get), new { id = created.UnitId }, created);
         }
 
-        // PUT api/StudyUnit
-        [HttpPut]
-        public async Task<StudyUnit> UpdateStudyUnit(StudyUnit studyUnit)
+        [HttpPut("{id}")]
+        public async Task<ActionResult> Put(int id, [FromBody] StudyUnitUpdateDto studyUnitDto)
         {
-            return await studyUnitRepository.UpdateStudyUnitAsync(studyUnit);
-        }
-
-        // DELETE api/StudyUnit/5
-        [HttpDelete("{id}")]
-        public async Task<ActionResult> DeleteStudyUnit(int id)
-        {
-            if (!await studyUnitRepository.DeleteStudyUnitAsync(id))
+            var updated = await _studyUnitService.UpdateStudyUnitAsync(id, studyUnitDto);
+            if (!updated)
                 return NotFound();
-            return Ok();
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> Delete(int id)
+        {
+            var deleted = await _studyUnitService.DeleteStudyUnitAsync(id);
+            if (!deleted)
+                return NotFound();
+            return NoContent();
         }
     }
 }

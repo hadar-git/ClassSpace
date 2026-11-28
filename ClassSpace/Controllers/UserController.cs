@@ -1,5 +1,5 @@
-﻿using DAL.Data;
-using DAL.Repositories;
+﻿using BLL.Services;
+using DTO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClassSpace.Controllers
@@ -8,52 +8,60 @@ namespace ClassSpace.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
-        private IUserRepository userRepository;
+        private readonly IUserService _userService;
 
-        public UserController(IUserRepository userRepository)
+        public UserController(IUserService userService)
         {
-            this.userRepository = userRepository;
+            _userService = userService;
         }
 
         [HttpGet]
-        public async Task<List<User>> GetUsers()
+        public async Task<ActionResult<List<UserDto>>> Get()
         {
-            return await userRepository.GetUsersAsync();
+            return Ok(await _userService.GetUsersAsync());
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<User>> GetUser(int id)
+        public async Task<ActionResult<UserDto>> Get(int id)
         {
-            User user = await userRepository.GetUserAsync(id);
+            var user = await _userService.GetUserAsync(id);
             if (user == null)
                 return NotFound();
-            return user;
-        }
-
-        [HttpGet("role/{role}")]
-        public async Task<List<User>> GetUsersByRole(Role role)
-        {
-            return await userRepository.GetUsersByRoleAsync(role);
+            return Ok(user);
         }
 
         [HttpPost]
-        public async Task<User> AddUser(User user)
+        public async Task<ActionResult<UserDto>> Post([FromBody] UserPostDto userDto)
         {
-            return await userRepository.AddUserAsync(user);
+            var created = await _userService.AddUserAsync(userDto);
+            return CreatedAtAction(nameof(Get), new { id = created.UserID }, created);
         }
 
-        [HttpPut]
-        public async Task<User> UpdateUser(User user)
+        [HttpPost("login")]
+        public async Task<ActionResult<UserDto>> Login([FromBody] UserLoginDto loginDto)
         {
-            return await userRepository.UpdateUserAsync(user);
+            var user = await _userService.LoginAsync(loginDto);
+            if (user == null)
+                return Unauthorized();
+            return Ok(user);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<ActionResult> Put(int id, [FromBody] UserUpdateDto userDto)
+        {
+            var updated = await _userService.UpdateUserAsync(id, userDto);
+            if (!updated)
+                return NotFound();
+            return NoContent();
         }
 
         [HttpDelete("{id}")]
-        public async Task<ActionResult> DeleteUser(int id)
+        public async Task<ActionResult> Delete(int id)
         {
-            if (!await userRepository.DeleteUserAsync(id))
+            var deleted = await _userService.DeleteUserAsync(id);
+            if (!deleted)
                 return NotFound();
-            return Ok();
+            return NoContent();
         }
     }
 }

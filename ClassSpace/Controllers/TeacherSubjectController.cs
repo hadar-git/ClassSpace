@@ -1,5 +1,5 @@
-﻿using DAL.Data;
-using DAL.Repositories;
+﻿using BLL.Services;
+using DTO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClassSpace.Controllers
@@ -8,65 +8,54 @@ namespace ClassSpace.Controllers
     [ApiController]
     public class TeacherSubjectController : ControllerBase
     {
-        private ITeacherSubjectRepository teacherSubjectRepository;
+        private readonly ITeacherSubjectService _teacherSubjectService;
 
-        public TeacherSubjectController(ITeacherSubjectRepository teacherSubjectRepository)
+        public TeacherSubjectController(ITeacherSubjectService teacherSubjectService)
         {
-            this.teacherSubjectRepository = teacherSubjectRepository;
+            _teacherSubjectService = teacherSubjectService;
         }
 
-        // GET api/TeacherSubject
         [HttpGet]
-        public async Task<List<TeacherSubject>> GetTeacherSubjects()
+        public async Task<ActionResult<List<TeacherSubjectDto>>> Get()
         {
-            return await teacherSubjectRepository.GetTeacherSubjectsAsync();
+            return Ok(await _teacherSubjectService.GetTeacherSubjectsAsync());
         }
 
-        // GET api/TeacherSubject/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<TeacherSubject>> GetTeacherSubject(int id)
+        public async Task<ActionResult<TeacherSubjectDto>> Get(int id)
         {
-            TeacherSubject ts = await teacherSubjectRepository.GetTeacherSubjectAsync(id);
+            var ts = await _teacherSubjectService.GetTeacherSubjectAsync(id);
             if (ts == null)
                 return NotFound();
-            return ts;
+            return Ok(ts);
         }
 
-        // GET api/TeacherSubject/teacher/5 - המקצועות של מורה
         [HttpGet("teacher/{teacherId}")]
-        public async Task<List<TeacherSubject>> GetByTeacher(int teacherId)
+        public async Task<ActionResult<List<TeacherSubjectDto>>> GetByTeacher(int teacherId)
         {
-            return await teacherSubjectRepository.GetByTeacherAsync(teacherId);
+            return Ok(await _teacherSubjectService.GetByTeacherAsync(teacherId));
         }
 
-        // GET api/TeacherSubject/subject/5 - המורות של מקצוע
-        [HttpGet("subject/{subjectId}")]
-        public async Task<List<TeacherSubject>> GetBySubject(int subjectId)
-        {
-            return await teacherSubjectRepository.GetBySubjectAsync(subjectId);
-        }
-
-        // GET api/TeacherSubject/lesson/5 - מה לומדים בכיתה
         [HttpGet("lesson/{lessonId}")]
-        public async Task<List<TeacherSubject>> GetByLesson(int lessonId)
+        public async Task<ActionResult<List<TeacherSubjectDto>>> GetByLesson(int lessonId)
         {
-            return await teacherSubjectRepository.GetByLessonAsync(lessonId);
+            return Ok(await _teacherSubjectService.GetByLessonAsync(lessonId));
         }
 
-        // POST api/TeacherSubject
         [HttpPost]
-        public async Task<TeacherSubject> AddTeacherSubject(TeacherSubject ts)
+        public async Task<ActionResult<TeacherSubjectDto>> Post([FromBody] TeacherSubjectPostDto teacherSubjectDto)
         {
-            return await teacherSubjectRepository.AddTeacherSubjectAsync(ts);
+            var created = await _teacherSubjectService.AddTeacherSubjectAsync(teacherSubjectDto);
+            return CreatedAtAction(nameof(Get), new { id = created.TeacherSubjectId }, created);
         }
 
-        // DELETE api/TeacherSubject/5
         [HttpDelete("{id}")]
-        public async Task<ActionResult> DeleteTeacherSubject(int id)
+        public async Task<ActionResult> Delete(int id)
         {
-            if (!await teacherSubjectRepository.DeleteTeacherSubjectAsync(id))
+            var deleted = await _teacherSubjectService.DeleteTeacherSubjectAsync(id);
+            if (!deleted)
                 return NotFound();
-            return Ok();
+            return NoContent();
         }
     }
 }

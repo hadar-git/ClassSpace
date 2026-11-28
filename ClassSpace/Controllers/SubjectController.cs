@@ -1,5 +1,5 @@
-﻿using DAL.Data;
-using DAL.Repositories;
+﻿using BLL.Services;
+using DTO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClassSpace.Controllers
@@ -8,51 +8,51 @@ namespace ClassSpace.Controllers
     [ApiController]
     public class SubjectController : ControllerBase
     {
-        private ISubjectRepository subjectRepository;
+        private readonly ISubjectService _subjectService;
 
-        public SubjectController(ISubjectRepository subjectRepository)
+        public SubjectController(ISubjectService subjectService)
         {
-            this.subjectRepository = subjectRepository;
+            _subjectService = subjectService;
         }
 
-        // GET api/Subject
         [HttpGet]
-        public async Task<List<Subject>> GetSubjects()
+        public async Task<ActionResult<List<SubjectDto>>> Get()
         {
-            return await subjectRepository.GetSubjectsAsync();
+            return Ok(await _subjectService.GetSubjectsAsync());
         }
 
-        // GET api/Subject/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<Subject>> GetSubject(int id)
+        public async Task<ActionResult<SubjectDto>> Get(int id)
         {
-            Subject subject = await subjectRepository.GetSubjectAsync(id);
+            var subject = await _subjectService.GetSubjectAsync(id);
             if (subject == null)
                 return NotFound();
-            return subject;
+            return Ok(subject);
         }
 
-        // POST api/Subject
         [HttpPost]
-        public async Task<Subject> AddSubject(Subject subject)
+        public async Task<ActionResult<SubjectDto>> Post([FromBody] SubjectDto subjectDto)
         {
-            return await subjectRepository.AddSubjectAsync(subject);
+            var created = await _subjectService.AddSubjectAsync(subjectDto);
+            return CreatedAtAction(nameof(Get), new { id = created.SubjectId }, created);
         }
 
-        // PUT api/Subject
-        [HttpPut]
-        public async Task<Subject> UpdateSubject(Subject subject)
+        [HttpPut("{id}")]
+        public async Task<ActionResult> Put(int id, [FromBody] SubjectDto subjectDto)
         {
-            return await subjectRepository.UpdateSubjectAsync(subject);
-        }
-
-        // DELETE api/Subject/5
-        [HttpDelete("{id}")]
-        public async Task<ActionResult> DeleteSubject(int id)
-        {
-            if (!await subjectRepository.DeleteSubjectAsync(id))
+            var updated = await _subjectService.UpdateSubjectAsync(id, subjectDto);
+            if (!updated)
                 return NotFound();
-            return Ok();
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> Delete(int id)
+        {
+            var deleted = await _subjectService.DeleteSubjectAsync(id);
+            if (!deleted)
+                return NotFound();
+            return NoContent();
         }
     }
 }

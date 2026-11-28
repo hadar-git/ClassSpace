@@ -4,6 +4,7 @@ using DAL.Repositories;
 using System.Text.Json.Serialization;
 using BLL.Services;
 using BLL.Mapping;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -11,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.ReferenceHandler =
-            ReferenceHandler.IgnoreCycles);   
+            ReferenceHandler.IgnoreCycles);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -31,14 +32,21 @@ builder.Services.AddScoped<IAssignmentUnitRepository, AssignmentUnitRepository>(
 builder.Services.AddScoped<IQuestionRepository, QuestionRepository>();
 builder.Services.AddScoped<IVoteRepository, VoteRepository>();
 builder.Services.AddScoped<IMaterialRepository, MaterialRepository>();
+
 //==========BLL================
 builder.Services.AddScoped<IQuestionService, QuestionService>();
 builder.Services.AddScoped<IVoteService, VoteService>();
 builder.Services.AddScoped<IMaterialService, MaterialService>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 builder.Services.AddScoped<IAssignmentUnitService, AssignmentUnitService>();
-builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
 
+builder.Services.AddScoped<ILessonService, LessonService>();
+builder.Services.AddScoped<ISubjectService, SubjectService>();
+builder.Services.AddScoped<IStudyUnitService, StudyUnitService>();
+builder.Services.AddScoped<ITeacherSubjectService, TeacherSubjectService>();
+builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
 
 var app = builder.Build();
 

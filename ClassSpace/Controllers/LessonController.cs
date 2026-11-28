@@ -1,5 +1,5 @@
-﻿using DAL.Data;
-using DAL.Repositories;
+﻿using BLL.Services;
+using DTO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClassSpace.Controllers
@@ -8,51 +8,51 @@ namespace ClassSpace.Controllers
     [ApiController]
     public class LessonController : ControllerBase
     {
-        private ILessonRepository lessonRepository;
+        private readonly ILessonService _lessonService;
 
-        public LessonController(ILessonRepository lessonRepository)
+        public LessonController(ILessonService lessonService)
         {
-            this.lessonRepository = lessonRepository;
+            _lessonService = lessonService;
         }
 
-        // GET api/Lesson
         [HttpGet]
-        public async Task<List<Lesson>> GetLessons()
+        public async Task<ActionResult<List<LessonDto>>> Get()
         {
-            return await lessonRepository.GetLessonsAsync();
+            return Ok(await _lessonService.GetLessonsAsync());
         }
 
-        // GET api/Lesson/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<Lesson>> GetLesson(int id)
+        public async Task<ActionResult<LessonDto>> Get(int id)
         {
-            Lesson lesson = await lessonRepository.GetLessonAsync(id);
+            var lesson = await _lessonService.GetLessonAsync(id);
             if (lesson == null)
                 return NotFound();
-            return lesson;
+            return Ok(lesson);
         }
 
-        // POST api/Lesson
         [HttpPost]
-        public async Task<Lesson> AddLesson(Lesson lesson)
+        public async Task<ActionResult<LessonDto>> Post([FromBody] LessonPostDto lessonDto)
         {
-            return await lessonRepository.AddLessonAsync(lesson);
+            var created = await _lessonService.AddLessonAsync(lessonDto);
+            return CreatedAtAction(nameof(Get), new { id = created.LessonId }, created);
         }
 
-        // PUT api/Lesson
-        [HttpPut]
-        public async Task<Lesson> UpdateLesson(Lesson lesson)
+        [HttpPut("{id}")]
+        public async Task<ActionResult> Put(int id, [FromBody] LessonPostDto lessonDto)
         {
-            return await lessonRepository.UpdateLessonAsync(lesson);
-        }
-
-        // DELETE api/Lesson/5
-        [HttpDelete("{id}")]
-        public async Task<ActionResult> DeleteLesson(int id)
-        {
-            if (!await lessonRepository.DeleteLessonAsync(id))
+            var updated = await _lessonService.UpdateLessonAsync(id, lessonDto);
+            if (!updated)
                 return NotFound();
-            return Ok();
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> Delete(int id)
+        {
+            var deleted = await _lessonService.DeleteLessonAsync(id);
+            if (!deleted)
+                return NotFound();
+            return NoContent();
         }
     }
 }

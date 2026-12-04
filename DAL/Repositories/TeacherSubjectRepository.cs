@@ -38,6 +38,13 @@ namespace DAL.Repositories
             return ts;
         }
 
+        public async Task<TeacherSubject> UpdateTeacherSubjectAsync(TeacherSubject ts)
+        {
+            db.TeacherSubjects.Update(ts);
+            await db.SaveChangesAsync();
+            return ts;
+        }
+
         public async Task<bool> DeleteTeacherSubjectAsync(int id)
         {
             TeacherSubject ts = await db.TeacherSubjects.FirstOrDefaultAsync(t => t.TeacherSubjectId == id);

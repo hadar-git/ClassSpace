@@ -8,23 +8,23 @@ namespace ClassSpace.Controllers
     [ApiController]
     public class StudyUnitController : ControllerBase
     {
-        private readonly IStudyUnitService _studyUnitService;
+        private IStudyUnitService studyUnitService;
 
         public StudyUnitController(IStudyUnitService studyUnitService)
         {
-            _studyUnitService = studyUnitService;
+            this.studyUnitService = studyUnitService;
         }
 
         [HttpGet]
         public async Task<ActionResult<List<StudyUnitDto>>> Get()
         {
-            return Ok(await _studyUnitService.GetStudyUnitsAsync());
+            return Ok(await studyUnitService.GetStudyUnitsAsync());
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<StudyUnitDto>> Get(int id)
         {
-            var unit = await _studyUnitService.GetStudyUnitAsync(id);
+            var unit = await studyUnitService.GetStudyUnitAsync(id);
             if (unit == null)
                 return NotFound();
             return Ok(unit);
@@ -33,20 +33,20 @@ namespace ClassSpace.Controllers
         [HttpGet("subject/{subjectId}")]
         public async Task<ActionResult<List<StudyUnitDto>>> GetBySubject(int subjectId)
         {
-            return Ok(await _studyUnitService.GetStudyUnitsBySubjectAsync(subjectId));
+            return Ok(await studyUnitService.GetStudyUnitsBySubjectAsync(subjectId));
         }
 
         [HttpPost]
         public async Task<ActionResult<StudyUnitDto>> Post([FromBody] StudyUnitPostDto studyUnitDto)
         {
-            var created = await _studyUnitService.AddStudyUnitAsync(studyUnitDto);
+            var created = await studyUnitService.AddStudyUnitAsync(studyUnitDto);
             return CreatedAtAction(nameof(Get), new { id = created.UnitId }, created);
         }
 
         [HttpPut("{id}")]
         public async Task<ActionResult> Put(int id, [FromBody] StudyUnitUpdateDto studyUnitDto)
         {
-            var updated = await _studyUnitService.UpdateStudyUnitAsync(id, studyUnitDto);
+            var updated = await studyUnitService.UpdateStudyUnitAsync(id, studyUnitDto);
             if (!updated)
                 return NotFound();
             return NoContent();
@@ -55,7 +55,7 @@ namespace ClassSpace.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
-            var deleted = await _studyUnitService.DeleteStudyUnitAsync(id);
+            var deleted = await studyUnitService.DeleteStudyUnitAsync(id);
             if (!deleted)
                 return NotFound();
             return NoContent();

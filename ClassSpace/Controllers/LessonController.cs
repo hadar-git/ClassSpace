@@ -8,23 +8,23 @@ namespace ClassSpace.Controllers
     [ApiController]
     public class LessonController : ControllerBase
     {
-        private readonly ILessonService _lessonService;
+        private ILessonService lessonService;
 
         public LessonController(ILessonService lessonService)
         {
-            _lessonService = lessonService;
+            this.lessonService = lessonService;
         }
 
         [HttpGet]
         public async Task<ActionResult<List<LessonDto>>> Get()
         {
-            return Ok(await _lessonService.GetLessonsAsync());
+            return Ok(await lessonService.GetLessonsAsync());
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<LessonDto>> Get(int id)
         {
-            var lesson = await _lessonService.GetLessonAsync(id);
+            var lesson = await lessonService.GetLessonAsync(id);
             if (lesson == null)
                 return NotFound();
             return Ok(lesson);
@@ -33,14 +33,14 @@ namespace ClassSpace.Controllers
         [HttpPost]
         public async Task<ActionResult<LessonDto>> Post([FromBody] LessonPostDto lessonDto)
         {
-            var created = await _lessonService.AddLessonAsync(lessonDto);
+            var created = await lessonService.AddLessonAsync(lessonDto);
             return CreatedAtAction(nameof(Get), new { id = created.LessonId }, created);
         }
 
         [HttpPut("{id}")]
         public async Task<ActionResult> Put(int id, [FromBody] LessonPostDto lessonDto)
         {
-            var updated = await _lessonService.UpdateLessonAsync(id, lessonDto);
+            var updated = await lessonService.UpdateLessonAsync(id, lessonDto);
             if (!updated)
                 return NotFound();
             return NoContent();
@@ -49,7 +49,7 @@ namespace ClassSpace.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
-            var deleted = await _lessonService.DeleteLessonAsync(id);
+            var deleted = await lessonService.DeleteLessonAsync(id);
             if (!deleted)
                 return NotFound();
             return NoContent();

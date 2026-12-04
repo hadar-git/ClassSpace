@@ -8,39 +8,39 @@ namespace ClassSpace.Controllers
     [ApiController]
     public class SubjectController : ControllerBase
     {
-        private readonly ISubjectService _subjectService;
+        private ISubjectService subjectService;
 
         public SubjectController(ISubjectService subjectService)
         {
-            _subjectService = subjectService;
+            this.subjectService = subjectService;
         }
 
         [HttpGet]
         public async Task<ActionResult<List<SubjectDto>>> Get()
         {
-            return Ok(await _subjectService.GetSubjectsAsync());
+            return Ok(await subjectService.GetSubjectsAsync());
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<SubjectDto>> Get(int id)
         {
-            var subject = await _subjectService.GetSubjectAsync(id);
+            var subject = await subjectService.GetSubjectAsync(id);
             if (subject == null)
                 return NotFound();
             return Ok(subject);
         }
 
         [HttpPost]
-        public async Task<ActionResult<SubjectDto>> Post([FromBody] SubjectDto subjectDto)
+        public async Task<ActionResult<SubjectDto>> Post([FromBody] SubjectPostDto subjectDto)
         {
-            var created = await _subjectService.AddSubjectAsync(subjectDto);
+            var created = await subjectService.AddSubjectAsync(subjectDto);
             return CreatedAtAction(nameof(Get), new { id = created.SubjectId }, created);
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult> Put(int id, [FromBody] SubjectDto subjectDto)
+        public async Task<ActionResult> Put(int id, [FromBody] SubjectPostDto subjectDto)
         {
-            var updated = await _subjectService.UpdateSubjectAsync(id, subjectDto);
+            var updated = await subjectService.UpdateSubjectAsync(id, subjectDto);
             if (!updated)
                 return NotFound();
             return NoContent();
@@ -49,7 +49,7 @@ namespace ClassSpace.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
-            var deleted = await _subjectService.DeleteSubjectAsync(id);
+            var deleted = await subjectService.DeleteSubjectAsync(id);
             if (!deleted)
                 return NotFound();
             return NoContent();

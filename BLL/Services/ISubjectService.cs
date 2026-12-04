@@ -12,8 +12,8 @@ namespace BLL.Services
     {
         Task<List<SubjectDto>> GetSubjectsAsync();
         Task<SubjectDto?> GetSubjectAsync(int id);
-        Task<SubjectDto> AddSubjectAsync(SubjectDto subjectDto);
-        Task<bool> UpdateSubjectAsync(int id, SubjectDto subjectDto);
+        Task<SubjectDto> AddSubjectAsync(SubjectPostDto subjectDto);
+        Task<bool> UpdateSubjectAsync(int id, SubjectPostDto subjectDto);
         Task<bool> DeleteSubjectAsync(int id);
     }
 }

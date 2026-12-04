@@ -35,15 +35,14 @@ namespace BLL.Services
             return mapper.Map<SubjectDto>(subject);
         }
 
-        public async Task<SubjectDto> AddSubjectAsync(SubjectDto subjectDto)
+        public async Task<SubjectDto> AddSubjectAsync(SubjectPostDto subjectDto)
         {
             Subject subject = mapper.Map<Subject>(subjectDto);
-            subject.SubjectId = 0;
             await subjectRepository.AddSubjectAsync(subject);
             return mapper.Map<SubjectDto>(subject);
         }
 
-        public async Task<bool> UpdateSubjectAsync(int id, SubjectDto subjectDto)
+        public async Task<bool> UpdateSubjectAsync(int id, SubjectPostDto subjectDto)
         {
             Subject subject = await subjectRepository.GetSubjectAsync(id);
             if (subject == null)

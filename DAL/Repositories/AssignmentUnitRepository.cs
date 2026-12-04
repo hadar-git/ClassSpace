@@ -43,6 +43,13 @@ namespace DAL.Repositories
             return assignmentUnit;
         }
 
+        public async Task<AssignmentUnit> UpdateAssignmentUnitAsync(AssignmentUnit assignmentUnit)
+        {
+            db.AssignmentUnits.Update(assignmentUnit);
+            await db.SaveChangesAsync();
+            return assignmentUnit;
+        }
+
         public async Task<bool> DeleteAssignmentUnitAsync(int assignmentId, int unitId)
         {
             AssignmentUnit assignmentUnit = await db.AssignmentUnits.FirstOrDefaultAsync(au => au.AssignmentID == assignmentId && au.UnitID == unitId);

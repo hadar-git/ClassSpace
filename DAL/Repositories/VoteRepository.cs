@@ -43,6 +43,13 @@ namespace DAL.Repositories
             return vote;
         }
 
+        public async Task<Vote> UpdateVoteAsync(Vote vote)
+        {
+            db.Votes.Update(vote);
+            await db.SaveChangesAsync();
+            return vote;
+        }
+
         public async Task<bool> DeleteVoteAsync(int questionId, int studentId)
         {
             Vote vote = await db.Votes.FirstOrDefaultAsync(v => v.QuestionID == questionId && v.StudentID == studentId);

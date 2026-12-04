@@ -60,9 +60,8 @@ namespace BLL.Services
 
         public async Task<UserDto?> LoginAsync(UserLoginDto loginDto)
         {
-            List<User> users = await userRepository.GetUsersAsync();
-            User? found = users.FirstOrDefault(u => u.Email == loginDto.Email && u.Password == loginDto.Password);
-            if (found == null)
+            User found = await userRepository.GetUserByEmailAsync(loginDto.Email);
+            if (found == null || found.Password != loginDto.Password)
                 return null;
             return mapper.Map<UserDto>(found);
         }

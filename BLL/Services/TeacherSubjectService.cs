@@ -43,6 +43,16 @@ namespace BLL.Services
             return mapper.Map<TeacherSubjectDto>(ts);
         }
 
+        public async Task<bool> UpdateTeacherSubjectAsync(int id, TeacherSubjectUpdateDto teacherSubjectDto)
+        {
+            TeacherSubject ts = await teacherSubjectRepository.GetTeacherSubjectAsync(id);
+            if (ts == null)
+                return false;
+            mapper.Map(teacherSubjectDto, ts);
+            await teacherSubjectRepository.UpdateTeacherSubjectAsync(ts);
+            return true;
+        }
+
         public async Task<bool> DeleteTeacherSubjectAsync(int id)
         {
             return await teacherSubjectRepository.DeleteTeacherSubjectAsync(id);

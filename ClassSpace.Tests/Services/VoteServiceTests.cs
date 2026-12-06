@@ -1,4 +1,4 @@
-namespace BLL.Tests
+namespace ClassSpace.Tests.Services
 {
     public class VoteServiceTests
     {

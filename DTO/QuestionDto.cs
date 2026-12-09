@@ -14,5 +14,6 @@
         public int UnitID { get; set; }
         public string UnitUnitName { get; set; }
         public int? AssignmentID { get; set; }
+        public int VotesCount { get; set; }
     }
 }

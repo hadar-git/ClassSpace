@@ -12,5 +12,8 @@ namespace DTO
         public int TeacherID { get; set; }
         public int SubjectID { get; set; }
         public int LessonID { get; set; }
+        public string TeacherFullName { get; set; }
+        public string SubjectSubjectName { get; set; }
+        public string LessonLessonName { get; set; }
     }
 }

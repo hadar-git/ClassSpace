@@ -27,5 +27,7 @@ namespace DAL.Data
 
         public int UnitID { get; set; }
         public StudyUnit? Unit { get; set; }
+
+        public List<Vote>? Votes { get; set; }
     }
 }

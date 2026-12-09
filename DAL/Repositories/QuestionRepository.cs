@@ -19,6 +19,7 @@ namespace DAL.Repositories
                 .Include(q => q.TeacherSubject)
                 .Include(q => q.Assignment)
                 .Include(q => q.Unit)
+                .Include(q => q.Votes)
                 .ToListAsync();
         }
 
@@ -29,6 +30,7 @@ namespace DAL.Repositories
                 .Include(q => q.TeacherSubject)
                 .Include(q => q.Assignment)
                 .Include(q => q.Unit)
+                .Include(q => q.Votes)
                 .FirstOrDefaultAsync(q => q.QuestionId == id);
         }
 
@@ -63,6 +65,7 @@ namespace DAL.Repositories
                 .Include(q => q.TeacherSubject)
                 .Include(q => q.Assignment)
                 .Include(q => q.Unit)
+                .Include(q => q.Votes)
                 .Where(q => q.UnitID == unitId)
                 .ToListAsync();
         }
@@ -74,6 +77,7 @@ namespace DAL.Repositories
                 .Include(q => q.TeacherSubject)
                 .Include(q => q.Assignment)
                 .Include(q => q.Unit)
+                .Include(q => q.Votes)
                 .Where(q => q.TeacherSubjectID == teacherSubjectId)
                 .ToListAsync();
         }

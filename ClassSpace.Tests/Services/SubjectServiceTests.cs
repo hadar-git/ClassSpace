@@ -1,100 +1,111 @@
+using AutoMapper;
+using BLL.Mapping;
+using BLL.Services;
 using DAL.Data;
 using DAL.Repositories;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
+using DTO;
+using Moq;
 
-namespace ClassSpace.Tests.Repositories
+namespace ClassSpace.Tests.Services
 {
-    public class SubjectRepositoryTests : IDisposable
+    public class SubjectServiceTests
     {
-        private readonly SqliteConnection connection;
-        private readonly ClassSpaceDB context;
-        private readonly SubjectRepository repository;
+        private readonly Mock<ISubjectRepository> repositoryMock = new();
+        private readonly SubjectService service;
 
-        public SubjectRepositoryTests()
+        public SubjectServiceTests()
         {
-            connection = new SqliteConnection("DataSource=:memory:");
-            connection.Open();
+            var config = new MapperConfiguration(cfg => cfg.AddProfile<MappingProfile>());
+            IMapper mapper = config.CreateMapper();
 
-            var options = new DbContextOptionsBuilder<ClassSpaceDB>()
-                .UseSqlite(connection)
-                .Options;
-
-            context = new ClassSpaceDB(options);
-            context.Database.EnsureCreated();
-
-            repository = new SubjectRepository(context);
+            service = new SubjectService(repositoryMock.Object, mapper);
         }
 
         [Fact]
-        public async Task AddSubjectAsync_SavesSubjectToDatabase()
+        public async Task GetSubjectsAsync_ReturnsMappedSubjectDtos()
         {
-            var subject = new Subject { SubjectName = "מתמטיקה" };
+            var entities = new List<Subject>
+            {
+                new Subject { SubjectId = 1, SubjectName = "מתמטיקה" },
+                new Subject { SubjectId = 2, SubjectName = "אנגלית" }
+            };
+            repositoryMock.Setup(r => r.GetSubjectsAsync()).ReturnsAsync(entities);
 
-            var added = await repository.AddSubjectAsync(subject);
-            context.ChangeTracker.Clear();
-            var fromDb = await repository.GetSubjectAsync(added.SubjectId);
+            var result = await service.GetSubjectsAsync();
 
-            Assert.NotNull(fromDb);
-            Assert.Equal("מתמטיקה", fromDb.SubjectName);
+            Assert.Equal(2, result.Count);
+            Assert.Equal("מתמטיקה", result[0].SubjectName);
         }
 
         [Fact]
         public async Task GetSubjectAsync_ReturnsNull_WhenSubjectDoesNotExist()
         {
-            var result = await repository.GetSubjectAsync(999);
+            repositoryMock.Setup(r => r.GetSubjectAsync(99)).ReturnsAsync((Subject?)null);
+
+            var result = await service.GetSubjectAsync(99);
 
             Assert.Null(result);
         }
 
         [Fact]
-        public async Task GetSubjectsAsync_ReturnsAllSubjects()
+        public async Task GetSubjectAsync_ReturnsMappedDto_WhenSubjectExists()
         {
-            await repository.AddSubjectAsync(new Subject { SubjectName = "מתמטיקה" });
-            await repository.AddSubjectAsync(new Subject { SubjectName = "אנגלית" });
+            repositoryMock.Setup(r => r.GetSubjectAsync(1))
+                .ReturnsAsync(new Subject { SubjectId = 1, SubjectName = "מדעי המחשב" });
 
-            var subjects = await repository.GetSubjectsAsync();
+            var result = await service.GetSubjectAsync(1);
 
-            Assert.Equal(2, subjects.Count);
+            Assert.NotNull(result);
+            Assert.Equal(1, result.SubjectId);
+            Assert.Equal("מדעי המחשב", result.SubjectName);
         }
 
         [Fact]
-        public async Task UpdateSubjectAsync_UpdatesSubjectName()
+        public async Task AddSubjectAsync_MapsDtoCallsRepositoryAndReturnsDto()
         {
-            var subject = await repository.AddSubjectAsync(new Subject { SubjectName = "פיזיקה" });
+            var postDto = new SubjectPostDto { SubjectName = "ביולוגיה" };
 
-            subject.SubjectName = "כימיה";
-            await repository.UpdateSubjectAsync(subject);
-            context.ChangeTracker.Clear();
-            var updated = await repository.GetSubjectAsync(subject.SubjectId);
+            var result = await service.AddSubjectAsync(postDto);
 
-            Assert.NotNull(updated);
-            Assert.Equal("כימיה", updated.SubjectName);
+            Assert.NotNull(result);
+            Assert.Equal("ביולוגיה", result.SubjectName);
+            repositoryMock.Verify(r => r.AddSubjectAsync(It.Is<Subject>(s => s.SubjectName == "ביולוגיה")), Times.Once);
         }
 
         [Fact]
-        public async Task DeleteSubjectAsync_RemovesSubject_WhenExists()
+        public async Task UpdateSubjectAsync_ReturnsFalse_WhenSubjectDoesNotExist()
         {
-            var subject = await repository.AddSubjectAsync(new Subject { SubjectName = "היסטוריה" });
+            repositoryMock.Setup(r => r.GetSubjectAsync(99)).ReturnsAsync((Subject?)null);
 
-            var deleted = await repository.DeleteSubjectAsync(subject.SubjectId);
+            var updated = await service.UpdateSubjectAsync(99, new SubjectPostDto { SubjectName = "חדש" });
 
-            Assert.True(deleted);
-            Assert.Null(await repository.GetSubjectAsync(subject.SubjectId));
+            Assert.False(updated);
+            repositoryMock.Verify(r => r.UpdateSubjectAsync(It.IsAny<Subject>()), Times.Never);
         }
 
         [Fact]
-        public async Task DeleteSubjectAsync_ReturnsFalse_WhenDoesNotExist()
+        public async Task UpdateSubjectAsync_UpdatesNameAndReturnsTrue_WhenSubjectExists()
         {
-            var deleted = await repository.DeleteSubjectAsync(999);
+            var existing = new Subject { SubjectId = 3, SubjectName = "ישן" };
+            repositoryMock.Setup(r => r.GetSubjectAsync(3)).ReturnsAsync(existing);
 
-            Assert.False(deleted);
+            var updated = await service.UpdateSubjectAsync(3, new SubjectPostDto { SubjectName = "מעודכן" });
+
+            Assert.True(updated);
+            Assert.Equal("מעודכן", existing.SubjectName);
+            repositoryMock.Verify(r => r.UpdateSubjectAsync(existing), Times.Once);
         }
 
-        public void Dispose()
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task DeleteSubjectAsync_ReturnsRepositoryResult(bool repoResult)
         {
-            context.Dispose();
-            connection.Dispose();
+            repositoryMock.Setup(r => r.DeleteSubjectAsync(1)).ReturnsAsync(repoResult);
+
+            var result = await service.DeleteSubjectAsync(1);
+
+            Assert.Equal(repoResult, result);
         }
     }
 }

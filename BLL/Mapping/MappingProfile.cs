@@ -16,7 +16,8 @@ namespace BLL.Mapping
             CreateMap<VotePostDto, Vote>();
 
             CreateMap<Material, MaterialDto>();
-            CreateMap<MaterialPostDto, Material>();
+            CreateMap<MaterialPostDto, Material>()
+                .ForMember(dest => dest.FilePath, opt => opt.Ignore());
             CreateMap<MaterialUpdateDto, Material>();
 
             CreateMap<Assignment, AssignmentDto>();

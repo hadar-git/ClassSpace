@@ -4,8 +4,14 @@ using DAL.Repositories;
 using System.Text.Json.Serialization;
 using BLL.Services;
 using BLL.Mapping;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var imagesFolder = Path.GetFullPath(Path.Combine(
+    builder.Environment.ContentRootPath,
+    builder.Configuration["ImagesFolder"]));
+Directory.CreateDirectory(imagesFolder);
 
 // Add services to the container.
 
@@ -52,8 +58,15 @@ builder.Services.AddScoped<ITeacherSubjectService, TeacherSubjectService>();
 builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
+builder.Services.AddSingleton<IImageService>(new ImageService(imagesFolder));
 
 var app = builder.Build();
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(imagesFolder),
+    RequestPath = "/images"
+});
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

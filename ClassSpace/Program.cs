@@ -17,9 +17,14 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 //========sql server===========
+var connStr = builder.Configuration.GetConnectionString("SqlConnection");
+if (string.IsNullOrWhiteSpace(connStr))
+    throw new InvalidOperationException(
+        "Connection string 'SqlConnection' is missing. " +
+        "Set the environment variable ConnectionStrings__SqlConnection.");
+
 builder.Services.AddDbContext<ClassSpaceDB>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("SqlConnection")));
+    options.UseSqlServer(connStr));
 
 //==========DAL================
 builder.Services.AddScoped<IUserRepository, UserRepository>();

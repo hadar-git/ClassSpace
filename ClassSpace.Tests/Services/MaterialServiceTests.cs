@@ -4,6 +4,7 @@ using BLL.Services;
 using DAL.Data;
 using DAL.Repositories;
 using DTO;
+using Microsoft.AspNetCore.Http;
 using Moq;
 
 namespace ClassSpace.Tests.Services
@@ -11,6 +12,7 @@ namespace ClassSpace.Tests.Services
     public class MaterialServiceTests
     {
         private readonly Mock<IMaterialRepository> repositoryMock = new();
+        private readonly Mock<IImageService> imageServiceMock = new();
         private readonly MaterialService service;
 
         public MaterialServiceTests()
@@ -18,7 +20,7 @@ namespace ClassSpace.Tests.Services
             var config = new MapperConfiguration(cfg => cfg.AddProfile<MappingProfile>());
             IMapper mapper = config.CreateMapper();
 
-            service = new MaterialService(repositoryMock.Object, mapper);
+            service = new MaterialService(repositoryMock.Object, mapper, imageServiceMock.Object);
         }
 
         [Fact]
@@ -55,15 +57,28 @@ namespace ClassSpace.Tests.Services
         }
 
         [Fact]
-        public async Task AddMaterialAsync_SetsUploadedAtAndSavesMaterial()
+        public async Task AddMaterialAsync_SavesFileAndMaterialWithNewFileName()
         {
-            var dto = new MaterialPostDto { Title = "קובץ חדש", FilePath = "files/new.pdf", UploadedByID = 1, UnitID = 1 };
+            var dto = new MaterialPostDto { Title = "קובץ חדש", File = new Mock<IFormFile>().Object, UploadedByID = 1, UnitID = 1 };
+            imageServiceMock.Setup(i => i.SaveAsync(dto.File)).ReturnsAsync("abc.pdf");
             repositoryMock.Setup(r => r.GetMaterialAsync(It.IsAny<int>())).ReturnsAsync(MakeMaterial(1, "קובץ חדש"));
 
             var result = await service.AddMaterialAsync(dto);
 
-            repositoryMock.Verify(r => r.AddMaterialAsync(It.Is<Material>(m => m.Title == "קובץ חדש" && m.UploadedAt != default)), Times.Once);
+            imageServiceMock.Verify(i => i.SaveAsync(dto.File), Times.Once);
+            repositoryMock.Verify(r => r.AddMaterialAsync(It.Is<Material>(m => m.Title == "קובץ חדש" && m.FilePath == "abc.pdf" && m.UploadedAt != default)), Times.Once);
             Assert.Equal("קובץ חדש", result.Title);
+        }
+
+        [Fact]
+        public async Task AddMaterialAsync_DoesNotSaveMaterial_WhenFileIsInvalid()
+        {
+            var dto = new MaterialPostDto { Title = "קובץ חדש", File = new Mock<IFormFile>().Object, UploadedByID = 1, UnitID = 1 };
+            imageServiceMock.Setup(i => i.SaveAsync(dto.File)).ThrowsAsync(new ArgumentException("הקובץ גדול מדי"));
+
+            await Assert.ThrowsAsync<ArgumentException>(() => service.AddMaterialAsync(dto));
+
+            repositoryMock.Verify(r => r.AddMaterialAsync(It.IsAny<Material>()), Times.Never);
         }
 
         [Fact]

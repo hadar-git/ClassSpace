@@ -23,14 +23,6 @@ namespace DAL.Data
         public DbSet<Vote> Votes { get; set; }
         public DbSet<Material> Materials { get; set; }
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            if (!optionsBuilder.IsConfigured)
-            {
-                optionsBuilder.UseSqlServer("Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=ClassSpaceDB;Integrated Security=True;Trust Server Certificate=True");
-            }
-        }
-
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

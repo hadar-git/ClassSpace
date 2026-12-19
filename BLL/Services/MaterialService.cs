@@ -9,11 +9,13 @@ namespace BLL.Services
     {
         private IMaterialRepository materialRepository;
         private IMapper mapper;
+        private IImageService imageService;
 
-        public MaterialService(IMaterialRepository materialRepository, IMapper mapper)
+        public MaterialService(IMaterialRepository materialRepository, IMapper mapper, IImageService imageService)
         {
             this.materialRepository = materialRepository;
             this.mapper = mapper;
+            this.imageService = imageService;
         }
 
         public async Task<List<MaterialDto>> GetMaterialsAsync()
@@ -33,6 +35,7 @@ namespace BLL.Services
         public async Task<MaterialDto> AddMaterialAsync(MaterialPostDto materialDto)
         {
             Material material = mapper.Map<Material>(materialDto);
+            material.FilePath = await imageService.SaveAsync(materialDto.File);
             material.UploadedAt = DateTime.Now;
             await materialRepository.AddMaterialAsync(material);
             Material saved = await materialRepository.GetMaterialAsync(material.MaterialId);

@@ -55,9 +55,16 @@ namespace ClassSpace.Controllers
 
         // POST api/Material
         [HttpPost]
-        public async Task<MaterialDto> AddMaterial(MaterialPostDto materialDto)
+        public async Task<IActionResult> AddMaterial([FromForm] MaterialPostDto materialDto)
         {
-            return await materialService.AddMaterialAsync(materialDto);
+            try
+            {
+                return Ok(await materialService.AddMaterialAsync(materialDto));
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         // PUT api/Material/5

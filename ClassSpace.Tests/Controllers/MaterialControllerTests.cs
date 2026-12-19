@@ -1,6 +1,7 @@
 using BLL.Services;
 using ClassSpace.Controllers;
 using DTO;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
@@ -81,14 +82,29 @@ namespace ClassSpace.Tests.Controllers
         }
 
         [Fact]
-        public async Task AddMaterial_ReturnsMaterialFromService()
+        public async Task AddMaterial_ReturnsOkWithMaterial_WhenFileIsValid()
         {
-            var dto = new MaterialPostDto { Title = "קובץ חדש", FilePath = "files/new.pdf", UploadedByID = 1, UnitID = 1 };
-            serviceMock.Setup(s => s.AddMaterialAsync(dto)).ReturnsAsync(new MaterialDto { MaterialId = 9, Title = "קובץ חדש" });
+            var dto = new MaterialPostDto { Title = "קובץ חדש", File = new Mock<IFormFile>().Object, UploadedByID = 1, UnitID = 1 };
+            serviceMock.Setup(s => s.AddMaterialAsync(dto)).ReturnsAsync(new MaterialDto { MaterialId = 9, Title = "קובץ חדש", FilePath = "abc.pdf" });
 
             var result = await controller.AddMaterial(dto);
 
-            Assert.Equal(9, result.MaterialId);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            var material = Assert.IsType<MaterialDto>(ok.Value);
+            Assert.Equal(9, material.MaterialId);
+            Assert.Equal("abc.pdf", material.FilePath);
+        }
+
+        [Fact]
+        public async Task AddMaterial_ReturnsBadRequest_WhenFileIsInvalid()
+        {
+            var dto = new MaterialPostDto { Title = "קובץ חדש", File = new Mock<IFormFile>().Object, UploadedByID = 1, UnitID = 1 };
+            serviceMock.Setup(s => s.AddMaterialAsync(dto)).ThrowsAsync(new ArgumentException("הקובץ גדול מדי"));
+
+            var result = await controller.AddMaterial(dto);
+
+            var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+            Assert.Equal("הקובץ גדול מדי", badRequest.Value);
         }
 
         [Fact]
